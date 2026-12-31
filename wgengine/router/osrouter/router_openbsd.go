@@ -63,7 +63,7 @@ func cmd(args ...string) *exec.Cmd {
 }
 
 func (r *openbsdRouter) Up() error {
-	ifup := []string{"ifconfig", r.tunname, "up"}
+	ifup := []string{"ifconfig", r.tunname, "rdomain", "0", "up"}
 	if out, err := cmd(ifup...).CombinedOutput(); err != nil {
 		r.logf("running ifconfig failed: %v\n%s", err, out)
 		return err
@@ -123,7 +123,7 @@ func (r *openbsdRouter) Set(cfg *router.Config) error {
 				}
 			}
 
-			routedel := []string{"route", "-q", "-n",
+			routedel := []string{"route", "-T0", "-q", "-n",
 				"del", "-inet", r.local4.String(),
 				"-iface", r.local4.Addr().String()}
 			if out, err := cmd(routedel...).CombinedOutput(); err != nil {
@@ -145,7 +145,7 @@ func (r *openbsdRouter) Set(cfg *router.Config) error {
 				}
 			}
 
-			routeadd := []string{"route", "-q", "-n",
+			routeadd := []string{"route", "-T0", "-q", "-n",
 				"add", "-inet", localAddr4.String(),
 				"-iface", localAddr4.Addr().String()}
 			if out, err := cmd(routeadd...).CombinedOutput(); err != nil {
@@ -203,7 +203,7 @@ func (r *openbsdRouter) Set(cfg *router.Config) error {
 			if route.Addr().Is6() {
 				dst = localAddr6.Addr().String()
 			}
-			routedel := []string{"route", "-q", "-n",
+			routedel := []string{"route", "-T0", "-q", "-n",
 				"del", "-" + inet(route), nstr,
 				"-iface", dst}
 			out, err := cmd(routedel...).CombinedOutput()
@@ -224,7 +224,7 @@ func (r *openbsdRouter) Set(cfg *router.Config) error {
 			if route.Addr().Is6() {
 				dst = localAddr6.Addr().String()
 			}
-			routeadd := []string{"route", "-q", "-n",
+			routeadd := []string{"route", "-T0", "-q", "-n",
 				"add", "-" + inet(route), nstr}
 			if isDefaultRoute(route) {
 				// 1 is reserved for kernel
